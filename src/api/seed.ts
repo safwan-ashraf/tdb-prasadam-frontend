@@ -1,0 +1,25 @@
+import type { Item, Temple } from './types'
+
+export const temples: Temple[] = [
+  { id: 'sabarimala', name: 'Sabarimala Sree Dharma Sastha Temple', place: 'Pathanamthitta' },
+  { id: 'ambalappuzha', name: 'Ambalappuzha Sree Krishna Temple', place: 'Alappuzha' },
+]
+
+export const items: Item[] = [
+  { id: 's1', templeId: 'sabarimala', name: 'Aravana', description: 'Rice and jaggery payasam in a sealed tin', price: 100, active: true },
+  { id: 's2', templeId: 'sabarimala', name: 'Appam', description: 'Sweet fried rice cakes', price: 50, active: true },
+  { id: 's3', templeId: 'sabarimala', name: 'Unniyappam', description: 'Small banana and jaggery fritters', price: 60, active: true },
+  { id: 's4', templeId: 'sabarimala', name: 'Panchamritham', description: 'Banana, honey, ghee, jaggery and dates', price: 125, active: true },
+  { id: 's5', templeId: 'sabarimala', name: 'Vella Payasam', description: 'Jaggery payasam with coconut', price: 80, active: true },
+  { id: 's6', templeId: 'sabarimala', name: 'Modakam', description: 'Steamed dumplings with a coconut filling', price: 40, active: true },
+  { id: 's7', templeId: 'sabarimala', name: 'Aval', description: 'Beaten rice with jaggery and coconut', price: 30, active: true },
+  { id: 's8', templeId: 'sabarimala', name: 'Neyyappam', description: 'Rice cakes fried in ghee', price: 70, active: false },
+  { id: 'a1', templeId: 'ambalappuzha', name: 'Palpayasam', description: 'Slow-cooked rice and milk payasam', price: 160, active: true },
+  { id: 'a2', templeId: 'ambalappuzha', name: 'Aravana', description: 'Rice and jaggery payasam in a sealed tin', price: 90, active: true },
+  { id: 'a3', templeId: 'ambalappuzha', name: 'Appam', description: 'Sweet fried rice cakes', price: 45, active: true },
+  { id: 'a4', templeId: 'ambalappuzha', name: 'Thrimadhuram', description: 'Banana, honey and rock sugar', price: 35, active: true },
+  { id: 'a5', templeId: 'ambalappuzha', name: 'Ada', description: 'Steamed rice parcels with jaggery', price: 40, active: true },
+  { id: 'a6', templeId: 'ambalappuzha', name: 'Unniyappam', description: 'Small banana and jaggery fritters', price: 55, active: true },
+  { id: 'a7', templeId: 'ambalappuzha', name: 'Butter Offering', description: 'Fresh butter with rock sugar', price: 75, active: true },
+  { id: 'a8', templeId: 'ambalappuzha', name: 'Ney Payasam', description: 'Rich ghee and jaggery payasam', price: 140, active: false },
+]
