@@ -1,5 +1,13 @@
-import { counters, items, temples } from './seed'
-import type { Counter, Item, Order, OrderRequest, Temple } from './types'
+import { counters, items, orders, temples } from './seed'
+import type {
+  Counter,
+  Item,
+  Order,
+  OrderPage,
+  OrderQuery,
+  OrderRequest,
+  Temple,
+} from './types'
 
 export const apiConfig = {
   failureRate: Number(import.meta.env.VITE_API_FAILURE_RATE ?? 0.1),
@@ -7,7 +15,7 @@ export const apiConfig = {
   maxDelay: 1000,
 }
 
-const orders: Order[] = []
+const PAGE_SIZE = 10
 
 async function respond<T>(work: () => T): Promise<T> {
   const { failureRate, minDelay, maxDelay } = apiConfig
@@ -54,8 +62,44 @@ export function createOrder(request: OrderRequest): Promise<Order> {
       collectionDate,
       items: ordered.map(({ name, quantity }) => ({ name, quantity })),
       total: ordered.reduce((sum, { price, quantity }) => sum + price * quantity, 0),
+      status: 'Placed',
     }
     orders.push(order)
+    return order
+  })
+}
+
+export function getOrders({ status, date, phone, page }: OrderQuery): Promise<OrderPage> {
+  return respond(() => {
+    const digits = phone.replace(/\D/g, '').slice(-10)
+    const matches = orders
+      .filter(
+        (order) =>
+          (!status || order.status === status) &&
+          (!date || order.collectionDate === date) &&
+          order.phone.includes(digits),
+      )
+      .sort(
+        (a, b) => b.collectionDate.localeCompare(a.collectionDate) || b.id.localeCompare(a.id),
+      )
+    const totalPages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE))
+    const currentPage = Math.min(page, totalPages)
+
+    return {
+      orders: matches.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+      page: currentPage,
+      totalPages,
+      totalCount: matches.length,
+    }
+  })
+}
+
+export function cancelOrder(orderId: string): Promise<Order> {
+  return respond(() => {
+    const order = orders.find(({ id }) => id === orderId)
+    if (order?.status !== 'Placed') throw new Error('Only placed orders can be cancelled.')
+
+    order.status = 'Cancelled'
     return order
   })
 }

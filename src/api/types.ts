@@ -28,6 +28,10 @@ export interface OrderRequest {
   lines: { itemId: string; quantity: number }[]
 }
 
+export const orderStatuses = ['Placed', 'Collected', 'Cancelled'] as const
+
+export type OrderStatus = (typeof orderStatuses)[number]
+
 export interface Order {
   id: string
   counterName: string
@@ -36,4 +40,19 @@ export interface Order {
   collectionDate: string
   items: { name: string; quantity: number }[]
   total: number
+  status: OrderStatus
+}
+
+export interface OrderQuery {
+  status: OrderStatus | ''
+  date: string
+  phone: string
+  page: number
+}
+
+export interface OrderPage {
+  orders: Order[]
+  page: number
+  totalPages: number
+  totalCount: number
 }
