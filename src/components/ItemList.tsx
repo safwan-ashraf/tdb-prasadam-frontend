@@ -1,7 +1,10 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { getItems } from '../api/mockApi'
+import type { Item } from '../api/types'
 import { useAsync } from '../hooks/useAsync'
+import { MAX_QUANTITY, useCart } from '../hooks/useCart'
 import { AsyncContent } from './AsyncContent'
+import { ConfirmDialog } from './ConfirmDialog'
 import { ItemCard } from './ItemCard'
 import { Skeleton } from './Skeleton'
 import { StatusMessage } from './StatusMessage'
@@ -12,11 +15,25 @@ interface ItemListProps {
   onClearSearch: () => void
 }
 
-const gridClass = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
+const gridClass = 'grid gap-4 md:grid-cols-2'
 
 export function ItemList({ templeId, search, onClearSearch }: ItemListProps) {
   const request = useAsync(useCallback(() => getItems(templeId), [templeId]))
+  const cart = useCart()
+  const [replacement, setReplacement] = useState<Item | null>(null)
   const searchText = search.trim().toLowerCase()
+
+  function addToCart(item: Item) {
+    if (cart.templeId && cart.templeId !== item.templeId) {
+      setReplacement(item)
+    } else {
+      cart.add(item)
+    }
+  }
+
+  function quantityInCart(item: Item) {
+    return cart.lines.find((line) => line.itemId === item.id)?.quantity ?? 0
+  }
 
   return (
     <AsyncContent
@@ -57,11 +74,28 @@ export function ItemList({ templeId, search, onClearSearch }: ItemListProps) {
         }
 
         return (
-          <ul className={gridClass}>
-            {matches.map((item) => (
-              <ItemCard key={item.id} item={item} />
-            ))}
-          </ul>
+          <>
+            <ul className={gridClass}>
+              {matches.map((item) => (
+                <ItemCard
+                  key={item.id}
+                  item={item}
+                  canAdd={quantityInCart(item) < MAX_QUANTITY}
+                  onAdd={() => addToCart(item)}
+                />
+              ))}
+            </ul>
+            {replacement && (
+              <ConfirmDialog
+                title="Start a new cart?"
+                detail="Your cart has prasadam from another temple. Adding this item will empty it first."
+                confirmLabel="Start new cart"
+                dismissLabel="Keep my cart"
+                onConfirm={() => cart.add(replacement)}
+                onDismiss={() => setReplacement(null)}
+              />
+            )}
+          </>
         )
       }}
     </AsyncContent>

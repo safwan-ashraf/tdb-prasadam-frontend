@@ -1,7 +1,14 @@
 import type { Item } from '../api/types'
 import { formatRupees } from '../utils/format'
+import { Button } from './Button'
 
-export function ItemCard({ item }: { item: Item }) {
+interface ItemCardProps {
+  item: Item
+  canAdd: boolean
+  onAdd: () => void
+}
+
+export function ItemCard({ item, canAdd, onAdd }: ItemCardProps) {
   return (
     <li className="card flex items-center gap-4 p-4">
       <span
@@ -15,6 +22,9 @@ export function ItemCard({ item }: { item: Item }) {
         <p className="text-sm text-muted">{item.description}</p>
         <p className="mt-1 font-bold text-primary">{formatRupees(item.price)}</p>
       </div>
+      <Button aria-label={`Add ${item.name} to cart`} disabled={!canAdd} onClick={onAdd}>
+        Add
+      </Button>
     </li>
   )
 }

@@ -1,23 +1,12 @@
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import * as api from '../api/mockApi'
-import { ItemsPage } from './ItemsPage'
+import { renderApp } from '../testUtils'
 
 afterEach(() => vi.restoreAllMocks())
 
-function renderPage(url = '/') {
-  render(
-    <MemoryRouter initialEntries={[url]}>
-      <ItemsPage />
-    </MemoryRouter>,
-  )
-  return userEvent.setup()
-}
-
 test('shows the items and prices of the chosen temple', async () => {
-  const user = renderPage()
+  const user = renderApp()
   expect(await screen.findByRole('heading', { name: 'Modakam' })).toBeInTheDocument()
   expect(screen.getByText('₹100')).toBeInTheDocument()
 
@@ -29,7 +18,7 @@ test('shows the items and prices of the chosen temple', async () => {
 })
 
 test.each(['ara', ' ARA '])('typing "%s" shows Aravana and hides the rest', async (text) => {
-  const user = renderPage()
+  const user = renderApp()
   await screen.findByRole('heading', { name: 'Appam' })
 
   await user.type(screen.getByLabelText('Search prasadam'), text)
@@ -39,14 +28,14 @@ test.each(['ara', ' ARA '])('typing "%s" shows Aravana and hides the rest', asyn
 })
 
 test('does not offer inactive items', async () => {
-  renderPage()
+  renderApp()
 
   expect(await screen.findAllByRole('listitem')).toHaveLength(7)
   expect(screen.queryByRole('heading', { name: 'Neyyappam' })).not.toBeInTheDocument()
 })
 
 test('says when nothing matches and clears the search', async () => {
-  const user = renderPage()
+  const user = renderApp()
   await screen.findByRole('heading', { name: 'Appam' })
   await user.type(screen.getByLabelText('Search prasadam'), 'laddu')
   expect(screen.getByRole('status')).toHaveTextContent('Nothing matches "laddu".')
@@ -59,7 +48,7 @@ test('says when nothing matches and clears the search', async () => {
 
 test('shows an error when loading fails and loads after trying again', async () => {
   api.apiConfig.failureRate = 1
-  const user = renderPage()
+  const user = renderApp()
   expect(screen.getByRole('status')).toHaveTextContent('Loading temples')
   expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the temples")
 
@@ -71,7 +60,7 @@ test('shows an error when loading fails and loads after trying again', async () 
 })
 
 test('restores the temple and search from the URL', async () => {
-  renderPage('/?temple=ambalappuzha&search=pal')
+  renderApp('/?temple=ambalappuzha&search=pal')
 
   expect(await screen.findByRole('heading', { name: 'Palpayasam' })).toBeInTheDocument()
   expect(screen.getAllByRole('listitem')).toHaveLength(1)
@@ -80,7 +69,7 @@ test('restores the temple and search from the URL', async () => {
 
 test('says so when a temple has nothing to offer', async () => {
   vi.spyOn(api, 'getItems').mockResolvedValue([])
-  renderPage()
+  renderApp()
 
   expect(await screen.findByText('No prasadam available')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument()

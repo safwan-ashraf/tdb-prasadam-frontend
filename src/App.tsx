@@ -1,22 +1,38 @@
-import { Link } from 'react-router'
+import { Link, Navigate, Route, Routes } from 'react-router'
+import { CartProvider, useCart } from './hooks/useCart'
+import { CheckoutPage } from './pages/CheckoutPage'
 import { ItemsPage } from './pages/ItemsPage'
+
+const linkClass = 'flex min-h-11 items-center font-semibold focus-visible:outline-white'
 
 export function App() {
   return (
-    <>
-      <header className="border-b-4 border-accent bg-primary text-white">
-        <div className="mx-auto flex max-w-6xl items-center px-4 py-2">
-          <Link
-            to="/"
-            className="flex min-h-11 items-center text-lg font-semibold focus-visible:outline-white"
-          >
-            Prasadam pre-order
-          </Link>
-        </div>
-      </header>
+    <CartProvider>
+      <Header />
       <main className="mx-auto max-w-6xl px-4 py-6">
-        <ItemsPage />
+        <Routes>
+          <Route path="/" element={<ItemsPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
-    </>
+    </CartProvider>
+  )
+}
+
+function Header() {
+  const { count } = useCart()
+
+  return (
+    <header className="border-b-4 border-accent bg-primary text-white">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2">
+        <Link to="/" className={`${linkClass} text-lg`}>
+          Prasadam pre-order
+        </Link>
+        <Link to="/checkout" className={linkClass}>
+          Cart ({count})
+        </Link>
+      </div>
+    </header>
   )
 }
