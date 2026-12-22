@@ -22,7 +22,7 @@ export function ItemCard({ item, canAdd, onAdd }: ItemCardProps) {
         <p className="text-sm text-muted">{item.description}</p>
         <p className="mt-1 font-bold text-primary">{formatRupees(item.price)}</p>
       </div>
-      <Button aria-label={`Add ${item.name} to cart`} disabled={!canAdd} onClick={onAdd}>
+      <Button aria-label={`Add ${item.name} to cart`} aria-disabled={!canAdd} onClick={onAdd}>
         Add
       </Button>
     </li>

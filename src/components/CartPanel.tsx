@@ -1,10 +1,17 @@
 import type { ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { MAX_QUANTITY, useCart } from '../hooks/useCart'
+import { focusHeading } from '../utils/focus'
 import { formatRupees } from '../utils/format'
 import { Button } from './Button'
 
 export function CartPanel({ children }: { children: ReactNode }) {
   const cart = useCart()
+
+  function remove(itemId: string) {
+    flushSync(() => cart.remove(itemId))
+    focusHeading('#cart-heading')
+  }
 
   return (
     <section aria-labelledby="cart-heading" className="card p-4">
@@ -29,7 +36,7 @@ export function CartPanel({ children }: { children: ReactNode }) {
                   <Button
                     variant="secondary"
                     aria-label={`Decrease ${name}`}
-                    disabled={quantity === 1}
+                    aria-disabled={quantity === 1}
                     onClick={() => cart.setQuantity(itemId, quantity - 1)}
                   >
                     −
@@ -38,7 +45,7 @@ export function CartPanel({ children }: { children: ReactNode }) {
                   <Button
                     variant="secondary"
                     aria-label={`Increase ${name}`}
-                    disabled={quantity === MAX_QUANTITY}
+                    aria-disabled={quantity === MAX_QUANTITY}
                     onClick={() => cart.setQuantity(itemId, quantity + 1)}
                   >
                     +
@@ -47,7 +54,7 @@ export function CartPanel({ children }: { children: ReactNode }) {
                     <Button
                       variant="secondary"
                       aria-label={`Remove ${name}`}
-                      onClick={() => cart.remove(itemId)}
+                      onClick={() => remove(itemId)}
                     >
                       Remove
                     </Button>

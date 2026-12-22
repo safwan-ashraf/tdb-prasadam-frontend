@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { AsyncRequest } from '../hooks/useAsync'
+import { focusHeading } from '../utils/focus'
 import { StatusMessage } from './StatusMessage'
 
 interface AsyncContentProps<T> {
@@ -10,6 +11,11 @@ interface AsyncContentProps<T> {
 }
 
 export function AsyncContent<T>({ request, name, skeleton, children }: AsyncContentProps<T>) {
+  function tryAgain() {
+    request.retry()
+    focusHeading()
+  }
+
   if (request.status === 'loading') {
     return (
       <div role="status">
@@ -26,7 +32,7 @@ export function AsyncContent<T>({ request, name, skeleton, children }: AsyncCont
         title={`We couldn't load the ${name}`}
         detail="The temple server did not respond. Please try again."
         actionLabel="Try again"
-        onAction={request.retry}
+        onAction={tryAgain}
       />
     )
   }

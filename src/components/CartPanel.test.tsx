@@ -28,17 +28,22 @@ test('changes quantities and removes items', async () => {
 
   await user.click(cart().getByRole('button', { name: 'Decrease Aravana' }))
   expect(cart().getByText('Total').parentElement).toHaveTextContent('₹100')
-  expect(cart().getByRole('button', { name: 'Decrease Aravana' })).toBeDisabled()
+  await user.click(cart().getByRole('button', { name: 'Decrease Aravana' }))
+  expect(cart().getByText('Total').parentElement).toHaveTextContent('₹100')
 
   await user.click(cart().getByRole('button', { name: 'Remove Aravana' }))
   expect(cart().getByText(/Your cart is empty/)).toBeInTheDocument()
+  expect(cart().getByRole('heading', { name: 'Your cart' })).toHaveFocus()
 })
 
 test('stops at 10 of the same item and says why', async () => {
-  await addItems(...Array<string>(10).fill('Aravana'))
+  await addItems(...Array<string>(11).fill('Aravana'))
 
-  expect(screen.getByRole('button', { name: 'Add Aravana to cart' })).toBeDisabled()
-  expect(cart().getByRole('button', { name: 'Increase Aravana' })).toBeDisabled()
+  expect(cart().getByText('Total').parentElement).toHaveTextContent('₹1,000')
+  expect(cart().getByRole('button', { name: 'Increase Aravana' })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  )
   expect(cart().getByText('You can order up to 10 of each item.')).toBeInTheDocument()
 })
 

@@ -1,13 +1,25 @@
-import { Link, Navigate, Route, Routes } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { CartProvider, useCart } from './hooks/useCart'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { ConfirmationPage } from './pages/ConfirmationPage'
 import { ItemsPage } from './pages/ItemsPage'
 import { OrdersPage } from './pages/OrdersPage'
+import { focusHeading } from './utils/focus'
+import { formatRupees } from './utils/format'
 
 const linkClass = 'flex min-h-11 items-center font-semibold focus-visible:outline-white'
 
 export function App() {
+  const { pathname } = useLocation()
+  const lastPath = useRef(pathname)
+
+  useEffect(() => {
+    if (lastPath.current === pathname) return
+    lastPath.current = pathname
+    focusHeading()
+  }, [pathname])
+
   return (
     <CartProvider>
       <Header />
@@ -25,7 +37,7 @@ export function App() {
 }
 
 function Header() {
-  const { count } = useCart()
+  const { count, total } = useCart()
 
   return (
     <header className="border-b-4 border-accent bg-primary text-white">
@@ -41,6 +53,9 @@ function Header() {
             Cart ({count})
           </Link>
         </nav>
+        <p aria-live="polite" className="sr-only">
+          Items in cart: {count}, total {formatRupees(total)}
+        </p>
       </div>
     </header>
   )

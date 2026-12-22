@@ -72,7 +72,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     add: (item) => setLines((current) => addLine(current, item)),
     setQuantity: (itemId, quantity) =>
       setLines((current) =>
-        current.map((line) => (line.itemId === itemId ? { ...line, quantity } : line)),
+        current.map((line) =>
+          line.itemId === itemId
+            ? { ...line, quantity: Math.min(Math.max(quantity, 1), MAX_QUANTITY) }
+            : line,
+        ),
       ),
     remove: (itemId) =>
       setLines((current) => current.filter((line) => line.itemId !== itemId)),

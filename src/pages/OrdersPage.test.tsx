@@ -119,3 +119,16 @@ test('shows a cancelled order in place, after a failed try and a double-click', 
   expect(cancelOrder).toHaveBeenCalledTimes(2)
   expect(getOrders).toHaveBeenCalledTimes(1)
 })
+
+test('moves focus to the order after cancelling it with the keyboard', async () => {
+  const user = renderApp('/orders?phone=9000000108')
+  const cancel = await screen.findByRole('button', { name: 'Cancel order TDB-1009' })
+  cancel.focus()
+  await user.keyboard('{Enter}')
+  screen.getByRole('button', { name: 'Yes, cancel order' }).focus()
+
+  await user.keyboard('{Enter}')
+
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'TDB-1009' })).toHaveFocus())
+  expect(screen.getByRole('listitem')).toHaveTextContent('Cancelled')
+})

@@ -29,7 +29,7 @@
   }
 
   .btn {
-    @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-primary px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-muted;
+    @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-primary px-4 font-semibold transition-colors disabled:pointer-events-none disabled:border-line disabled:bg-line disabled:text-muted aria-disabled:pointer-events-none aria-disabled:border-line aria-disabled:bg-line aria-disabled:text-muted;
   }
 
   .btn-primary {

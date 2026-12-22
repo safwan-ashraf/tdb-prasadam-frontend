@@ -17,6 +17,7 @@ test('shows a message next to each invalid field and clears it once corrected', 
   await user.click(screen.getByRole('button', { name: 'Place order' }))
 
   expect(screen.getByLabelText('Full name')).toHaveAccessibleDescription('Enter your full name')
+  expect(screen.getByLabelText('Full name')).toHaveFocus()
   expect(screen.getByLabelText('Phone number')).toHaveAccessibleDescription(
     'Enter a 10-digit Indian mobile number',
   )

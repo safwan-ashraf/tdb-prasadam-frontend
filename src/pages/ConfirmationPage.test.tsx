@@ -60,6 +60,7 @@ test('keeps the cart and form after a failure, and a retry works', async () => {
   await user.click(screen.getByRole('button', { name: 'Place order' }))
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Your order was not placed')
+  expect(screen.getByRole('button', { name: 'Place order' })).toHaveFocus()
   const cart = within(screen.getByRole('region', { name: 'Your cart' }))
   expect(cart.getByText('Total').parentElement).toHaveTextContent('₹250')
   expect(screen.getByLabelText('Full name')).toHaveValue(' Lakshmi ')
