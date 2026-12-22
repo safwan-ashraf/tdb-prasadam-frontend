@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { getTemples } from '../api/mockApi'
 import { AsyncContent } from '../components/AsyncContent'
 import { CartPanel } from '../components/CartPanel'
@@ -8,26 +8,17 @@ import { ItemList } from '../components/ItemList'
 import { Skeleton } from '../components/Skeleton'
 import { useAsync } from '../hooks/useAsync'
 import { useCart } from '../hooks/useCart'
+import { useUrlParams } from '../hooks/useUrlParams'
 
 export function ItemsPage() {
   const temples = useAsync(getTemples)
   const cart = useCart()
-  const [params, setParams] = useSearchParams()
+  const { params, saveParams } = useUrlParams()
   const search = params.get('search') ?? ''
   const searchInput = useRef<HTMLInputElement>(null)
 
-  function saveInUrl(name: string, value: string) {
-    setParams(
-      (current) => {
-        current.set(name, value)
-        return current
-      },
-      { replace: true },
-    )
-  }
-
   function clearSearch() {
-    saveInUrl('search', '')
+    saveParams({ search: '' })
     searchInput.current?.focus()
   }
 
@@ -52,7 +43,7 @@ export function ItemsPage() {
                     <select
                       {...field}
                       value={temple.id}
-                      onChange={(event) => saveInUrl('temple', event.target.value)}
+                      onChange={(event) => saveParams({ temple: event.target.value })}
                     >
                       {list.map(({ id, name, place }) => (
                         <option key={id} value={id}>
@@ -70,7 +61,7 @@ export function ItemsPage() {
                       type="search"
                       placeholder="For example, Aravana"
                       value={search}
-                      onChange={(event) => saveInUrl('search', event.target.value)}
+                      onChange={(event) => saveParams({ search: event.target.value })}
                     />
                   )}
                 </Field>
