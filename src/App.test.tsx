@@ -17,3 +17,12 @@ test('an unknown address opens the items page', async () => {
 
   expect(await screen.findByRole('heading', { name: 'Aravana' })).toBeInTheDocument()
 })
+
+test('each page has its own title', async () => {
+  const user = renderApp()
+  expect(document.title).toBe('Order temple prasadam | Prasadam pre-order')
+
+  await user.click(screen.getByRole('link', { name: 'Orders' }))
+
+  expect(document.title).toBe('Orders | Prasadam pre-order')
+})

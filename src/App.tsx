@@ -15,6 +15,9 @@ export function App() {
   const lastPath = useRef(pathname)
 
   useEffect(() => {
+    const heading = document.querySelector('h1')
+    if (heading) document.title = `${heading.textContent} | Prasadam pre-order`
+
     if (lastPath.current === pathname) return
     lastPath.current = pathname
     focusHeading()
