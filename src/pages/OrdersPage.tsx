@@ -10,6 +10,7 @@ import { StatusMessage } from '../components/StatusMessage'
 import { useAsync } from '../hooks/useAsync'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useUrlParams } from '../hooks/useUrlParams'
+import { focusHeading } from '../utils/focus'
 
 const SEARCH_DELAY = 300
 
@@ -33,6 +34,11 @@ export function OrdersPage() {
 
   function filterBy(change: Record<string, string>) {
     saveParams({ ...change, page: '' })
+  }
+
+  function goToPage(target: number) {
+    saveParams({ page: String(target) })
+    focusHeading()
   }
 
   return (
@@ -112,7 +118,7 @@ export function OrdersPage() {
                 <Button
                   variant="secondary"
                   disabled={result.page === 1}
-                  onClick={() => saveParams({ page: String(result.page - 1) })}
+                  onClick={() => goToPage(result.page - 1)}
                 >
                   Previous
                 </Button>
@@ -125,7 +131,7 @@ export function OrdersPage() {
                 <Button
                   variant="secondary"
                   disabled={result.page === result.totalPages}
-                  onClick={() => saveParams({ page: String(result.page + 1) })}
+                  onClick={() => goToPage(result.page + 1)}
                 >
                   Next
                 </Button>

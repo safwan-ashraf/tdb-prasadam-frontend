@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import type { Counter } from '../api/types'
 import { todayInIndia } from '../utils/format'
 import { readJson, writeJson } from '../utils/storage'
@@ -37,22 +38,29 @@ interface OrderFormProps {
 export function OrderForm({ counters, isSubmitting, submitError, onSubmit }: OrderFormProps) {
   const [values, setValues] = useState(readForm)
   const [showErrors, setShowErrors] = useState(false)
+  const submitButton = useRef<HTMLButtonElement>(null)
   const today = todayInIndia()
   const counterIds = counters.map((counter) => counter.id)
   const errors = showErrors ? validateOrderForm(values, counterIds, today) : {}
 
   useEffect(() => writeJson(sessionStorage, STORAGE_KEY, values), [values])
 
+  useEffect(() => {
+    if (submitError) submitButton.current?.focus()
+  }, [submitError])
+
   function change(name: keyof OrderFormValues, value: string) {
     setValues((current) => ({ ...current, [name]: value }))
   }
 
-  function submit(event: FormEvent) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setShowErrors(true)
-    const isValid =
-      Object.keys(validateOrderForm(values, counterIds, todayInIndia())).length === 0
-    if (isValid) onSubmit(values)
+    const form = event.currentTarget
+    flushSync(() => setShowErrors(true))
+    const firstInvalid = form.querySelector<HTMLElement>('[aria-invalid="true"]')
+
+    if (firstInvalid) firstInvalid.focus()
+    else onSubmit(values)
   }
 
   return (
@@ -112,7 +120,7 @@ export function OrderForm({ counters, isSubmitting, submitError, onSubmit }: Ord
           <p>{submitError} Your cart and details are still here, so you can try again.</p>
         </div>
       )}
-      <Button type="submit">{isSubmitting ? 'Placing order…' : 'Place order'}</Button>
+      <Button ref={submitButton} type="submit">{isSubmitting ? 'Placing order…' : 'Place order'}</Button>
     </form>
   )
 }
