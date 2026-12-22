@@ -24,3 +24,7 @@ const displayDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', time
 export function formatDate(date: string): string {
   return displayDate.format(new Date(date))
 }
+
+export function formatItems(items: { name: string; quantity: number }[]): string {
+  return items.map(({ name, quantity }) => `${quantity} × ${name}`).join(', ')
+}

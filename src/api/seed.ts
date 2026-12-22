@@ -1,4 +1,5 @@
-import type { Counter, Item, Temple } from './types'
+import { todayInIndia } from '../utils/format'
+import type { Counter, Item, Order, OrderStatus, Temple } from './types'
 
 export const temples: Temple[] = [
   { id: 'sabarimala', name: 'Sabarimala Sree Dharma Sastha Temple', place: 'Pathanamthitta' },
@@ -31,3 +32,41 @@ export const items: Item[] = [
   { id: 'a7', templeId: 'ambalappuzha', name: 'Butter Offering', description: 'Fresh butter with rock sugar', price: 75, active: true },
   { id: 'a8', templeId: 'ambalappuzha', name: 'Ney Payasam', description: 'Rich ghee and jaggery payasam', price: 140, active: false },
 ]
+
+const DAY = 24 * 60 * 60 * 1000
+const devotees = ['Lakshmi Nair', 'Arjun Menon', 'Meera Pillai', 'Suresh Kumar', 'Anjali Varma', 'Rahul Das', 'Divya Krishnan']
+
+function pick<T>(list: T[], index: number): T {
+  return list[index % list.length] as T
+}
+
+function seedStatus(index: number, dayOffset: number): OrderStatus {
+  if (index % 7 === 0) return 'Cancelled'
+  return dayOffset < 0 ? 'Collected' : 'Placed'
+}
+
+function seedOrder(index: number): Order {
+  const temple = pick(temples, index)
+  const templeItems = items.filter((item) => item.active && item.templeId === temple.id)
+  const templeCounters = counters.filter((counter) => counter.templeId === temple.id)
+  const dayOffset = (index % 10) - 4
+  const lines = [
+    { item: pick(templeItems, index), quantity: (index % 3) + 1 },
+    { item: pick(templeItems, index + 2), quantity: 1 },
+  ]
+
+  return {
+    id: `TDB-${1001 + index}`,
+    counterName: pick(templeCounters, index).name,
+    devoteeName: pick(devotees, index),
+    phone: `9000000${100 + index}`,
+    collectionDate: new Date(Date.parse(todayInIndia()) + dayOffset * DAY)
+      .toISOString()
+      .slice(0, 10),
+    items: lines.map(({ item, quantity }) => ({ name: item.name, quantity })),
+    total: lines.reduce((sum, { item, quantity }) => sum + item.price * quantity, 0),
+    status: seedStatus(index, dayOffset),
+  }
+}
+
+export const orders: Order[] = Array.from({ length: 50 }, (_, index) => seedOrder(index))

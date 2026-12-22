@@ -3,6 +3,7 @@ import { CartProvider, useCart } from './hooks/useCart'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { ConfirmationPage } from './pages/ConfirmationPage'
 import { ItemsPage } from './pages/ItemsPage'
+import { OrdersPage } from './pages/OrdersPage'
 
 const linkClass = 'flex min-h-11 items-center font-semibold focus-visible:outline-white'
 
@@ -15,6 +16,7 @@ export function App() {
           <Route path="/" element={<ItemsPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/confirmation" element={<ConfirmationPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
@@ -31,9 +33,14 @@ function Header() {
         <Link to="/" className={`${linkClass} text-lg`}>
           Prasadam pre-order
         </Link>
-        <Link to="/checkout" className={linkClass}>
-          Cart ({count})
-        </Link>
+        <nav aria-label="Main" className="flex gap-4">
+          <Link to="/orders" className={linkClass}>
+            Orders
+          </Link>
+          <Link to="/checkout" className={linkClass}>
+            Cart ({count})
+          </Link>
+        </nav>
       </div>
     </header>
   )

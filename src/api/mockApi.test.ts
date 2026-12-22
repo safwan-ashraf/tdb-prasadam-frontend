@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { apiConfig, createOrder, getItems, getTemples } from './mockApi'
+import { apiConfig, createOrder, getItems, getOrders, getTemples } from './mockApi'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -64,3 +64,12 @@ test.each([
     'An item in your cart is no longer available.',
   )
 })
+
+test.each(['+91 90000 001', '90000-001', '0000001'])(
+  'finds orders by the partial phone number %s',
+  async (phone) => {
+    const { totalCount } = await getOrders({ status: '', date: '', phone, page: 1 })
+
+    expect(totalCount).toBe(50)
+  },
+)

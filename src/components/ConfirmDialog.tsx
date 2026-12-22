@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
+import { useAction } from '../hooks/useAction'
 import { Button } from './Button'
 
 interface ConfirmDialogProps {
@@ -6,7 +7,7 @@ interface ConfirmDialogProps {
   detail: string
   confirmLabel: string
   dismissLabel: string
-  onConfirm: () => void
+  onConfirm: () => void | Promise<void>
   onDismiss: () => void
 }
 
@@ -21,19 +22,19 @@ export function ConfirmDialog({
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const detailId = useId()
+  const { run, isRunning, error } = useAction(async () => {
+    await onConfirm()
+    dialog.current?.close()
+  })
 
   useEffect(() => dialog.current?.showModal(), [])
-
-  function confirm() {
-    onConfirm()
-    dialog.current?.close()
-  }
 
   return (
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
       aria-describedby={detailId}
+      onCancel={(event) => isRunning && event.preventDefault()}
       onClose={onDismiss}
       className="card m-auto w-[calc(100%-2rem)] max-w-md p-6 text-ink backdrop:bg-ink/60"
     >
@@ -43,11 +44,18 @@ export function ConfirmDialog({
       <p id={detailId} className="mt-2 text-muted">
         {detail}
       </p>
+      {error && (
+        <p role="alert" className="mt-3 font-medium text-danger">
+          {error} Please try again.
+        </p>
+      )}
       <div className="mt-6 flex flex-wrap justify-end gap-3">
-        <Button variant="secondary" onClick={() => dialog.current?.close()}>
+        <Button variant="secondary" disabled={isRunning} onClick={() => dialog.current?.close()}>
           {dismissLabel}
         </Button>
-        <Button onClick={confirm}>{confirmLabel}</Button>
+        <Button disabled={isRunning} onClick={run}>
+          {isRunning ? 'Please wait…' : confirmLabel}
+        </Button>
       </div>
     </dialog>
   )

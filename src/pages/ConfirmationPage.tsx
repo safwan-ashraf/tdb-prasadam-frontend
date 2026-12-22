@@ -1,6 +1,6 @@
 import { Link, Navigate, useLocation } from 'react-router'
 import type { Order } from '../api/types'
-import { formatDate, formatRupees } from '../utils/format'
+import { formatDate, formatItems, formatRupees } from '../utils/format'
 
 export function ConfirmationPage() {
   const order = useLocation().state as Order | null
@@ -12,7 +12,7 @@ export function ConfirmationPage() {
     ['Collection counter', order.counterName],
     ['Collection date', formatDate(order.collectionDate)],
     ['Name', order.devoteeName],
-    ['Items', order.items.map(({ name, quantity }) => `${quantity} × ${name}`).join(', ')],
+    ['Items', formatItems(order.items)],
     ['Total', formatRupees(order.total)],
   ]
 
