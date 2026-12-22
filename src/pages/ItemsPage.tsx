@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { getTemples } from '../api/mockApi'
 import { AsyncContent } from '../components/AsyncContent'
@@ -9,7 +9,7 @@ import { useAsync } from '../hooks/useAsync'
 export function ItemsPage() {
   const temples = useAsync(getTemples)
   const [params, setParams] = useSearchParams()
-  const [search, setSearch] = useState(params.get('search') ?? '')
+  const search = params.get('search') ?? ''
   const searchInput = useRef<HTMLInputElement>(null)
 
   function saveInUrl(name: string, value: string) {
@@ -22,13 +22,8 @@ export function ItemsPage() {
     )
   }
 
-  function changeSearch(value: string) {
-    setSearch(value)
-    saveInUrl('search', value)
-  }
-
   function clearSearch() {
-    changeSearch('')
+    saveInUrl('search', '')
     searchInput.current?.focus()
   }
 
@@ -76,7 +71,7 @@ export function ItemsPage() {
                     className="input"
                     placeholder="For example, Aravana"
                     value={search}
-                    onChange={(event) => changeSearch(event.target.value)}
+                    onChange={(event) => saveInUrl('search', event.target.value)}
                   />
                 </div>
               </div>
