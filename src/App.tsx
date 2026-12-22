@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { ItemsPage } from './pages/ItemsPage'
 
 export function App() {
   return (
@@ -14,8 +15,7 @@ export function App() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="text-2xl font-bold">Order temple prasadam</h1>
-        <p className="mt-1 text-muted">Pay in advance and collect at a temple counter.</p>
+        <ItemsPage />
       </main>
     </>
   )
