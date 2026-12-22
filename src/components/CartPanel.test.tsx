@@ -34,11 +34,12 @@ test('changes quantities and removes items', async () => {
   expect(cart().getByText(/Your cart is empty/)).toBeInTheDocument()
 })
 
-test('stops at 10 of the same item', async () => {
+test('stops at 10 of the same item and says why', async () => {
   await addItems(...Array<string>(10).fill('Aravana'))
 
   expect(screen.getByRole('button', { name: 'Add Aravana to cart' })).toBeDisabled()
   expect(cart().getByRole('button', { name: 'Increase Aravana' })).toBeDisabled()
+  expect(cart().getByText('You can order up to 10 of each item.')).toBeInTheDocument()
 })
 
 test('keeps the cart after a page refresh', async () => {

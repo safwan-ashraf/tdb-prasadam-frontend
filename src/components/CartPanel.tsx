@@ -53,6 +53,11 @@ export function CartPanel({ children }: { children: ReactNode }) {
                     </Button>
                   </span>
                 </div>
+                {quantity === MAX_QUANTITY && (
+                  <p className="mt-2 text-sm text-muted">
+                    You can order up to {MAX_QUANTITY} of each item.
+                  </p>
+                )}
               </li>
             ))}
           </ul>
