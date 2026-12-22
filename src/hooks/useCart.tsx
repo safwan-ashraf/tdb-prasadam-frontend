@@ -18,6 +18,7 @@ interface Cart {
   add: (item: Item) => void
   setQuantity: (itemId: string, quantity: number) => void
   remove: (itemId: string) => void
+  clear: () => void
 }
 
 export const MAX_QUANTITY = 10
@@ -75,6 +76,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       ),
     remove: (itemId) =>
       setLines((current) => current.filter((line) => line.itemId !== itemId)),
+    clear: () => setLines([]),
   }
 
   return <CartContext value={cart}>{children}</CartContext>

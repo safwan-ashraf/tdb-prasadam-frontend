@@ -18,3 +18,9 @@ const indianDate = new Intl.DateTimeFormat('en-CA', {
 export function todayInIndia(): string {
   return indianDate.format(new Date())
 }
+
+const displayDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' })
+
+export function formatDate(date: string): string {
+  return displayDate.format(new Date(date))
+}
