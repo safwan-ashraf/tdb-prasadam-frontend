@@ -9,6 +9,7 @@
   --color-primary: #7a1f2b;
   --color-primary-dark: #5e1520;
   --color-accent: #f2a33a;
+  --color-danger: #b3261e;
 }
 
 @layer base {
@@ -26,11 +27,23 @@
     @apply rounded-xl border border-line bg-card shadow-sm;
   }
 
+  .btn {
+    @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-primary px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-muted;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-white hover:bg-primary-dark;
+  }
+
+  .btn-secondary {
+    @apply bg-card text-primary hover:bg-page;
+  }
+
   .label {
     @apply mb-1 block text-sm font-semibold;
   }
 
   .input {
-    @apply min-h-11 w-full rounded-lg border border-muted bg-card px-3 placeholder:text-muted;
+    @apply min-h-11 w-full rounded-lg border border-muted bg-card px-3 placeholder:text-muted aria-invalid:border-danger;
   }
 }

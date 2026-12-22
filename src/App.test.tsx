@@ -1,20 +1,19 @@
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { App } from './App'
+import { renderApp } from './testUtils'
 
 test('the header link goes back to a fresh items page', async () => {
-  const user = userEvent.setup()
-  render(
-    <MemoryRouter initialEntries={['/?temple=ambalappuzha&search=pal']}>
-      <App />
-    </MemoryRouter>,
-  )
+  const user = renderApp('/?temple=ambalappuzha&search=pal')
   await screen.findByRole('heading', { name: 'Palpayasam' })
 
   await user.click(screen.getByRole('link', { name: 'Prasadam pre-order' }))
 
   expect(await screen.findByRole('heading', { name: 'Modakam' })).toBeInTheDocument()
   expect(screen.getByLabelText('Search prasadam')).toHaveValue('')
+})
+
+test('an unknown address opens the items page', async () => {
+  renderApp('/nothing-here')
+
+  expect(await screen.findByRole('heading', { name: 'Aravana' })).toBeInTheDocument()
 })
