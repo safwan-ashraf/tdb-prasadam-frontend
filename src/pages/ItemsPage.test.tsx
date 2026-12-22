@@ -1,9 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { expect, test } from 'vitest'
-import { apiConfig } from '../api/mockApi'
+import { afterEach, expect, test, vi } from 'vitest'
+import * as api from '../api/mockApi'
 import { ItemsPage } from './ItemsPage'
+
+afterEach(() => vi.restoreAllMocks())
 
 function renderPage(url = '/') {
   render(
@@ -56,12 +58,12 @@ test('says when nothing matches and clears the search', async () => {
 })
 
 test('shows an error when loading fails and loads after trying again', async () => {
-  apiConfig.failureRate = 1
+  api.apiConfig.failureRate = 1
   const user = renderPage()
   expect(screen.getByRole('status')).toHaveTextContent('Loading temples')
   expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the temples")
 
-  apiConfig.failureRate = 0
+  api.apiConfig.failureRate = 0
   await user.click(screen.getByRole('button', { name: 'Try again' }))
 
   expect(await screen.findByRole('heading', { name: 'Aravana' })).toBeInTheDocument()
@@ -74,4 +76,12 @@ test('restores the temple and search from the URL', async () => {
   expect(await screen.findByRole('heading', { name: 'Palpayasam' })).toBeInTheDocument()
   expect(screen.getAllByRole('listitem')).toHaveLength(1)
   expect(screen.getByLabelText('Temple')).toHaveValue('ambalappuzha')
+})
+
+test('says so when a temple has nothing to offer', async () => {
+  vi.spyOn(api, 'getItems').mockResolvedValue([])
+  renderPage()
+
+  expect(await screen.findByText('No prasadam available')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument()
 })

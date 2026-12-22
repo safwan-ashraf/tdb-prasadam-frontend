@@ -29,9 +29,20 @@ export function ItemList({ templeId, search, onClearSearch }: ItemListProps) {
       }
     >
       {(items) => {
-        const matches = items.filter(
-          (item) => item.active && item.name.toLowerCase().includes(searchText),
-        )
+        const offered = items.filter((item) => item.active)
+        const matches = offered.filter((item) => item.name.toLowerCase().includes(searchText))
+
+        if (offered.length === 0) {
+          return (
+            <StatusMessage
+              role="status"
+              title="No prasadam available"
+              detail="This temple has nothing to pre-order right now."
+              actionLabel="Check again"
+              onAction={request.retry}
+            />
+          )
+        }
 
         if (matches.length === 0) {
           return (
