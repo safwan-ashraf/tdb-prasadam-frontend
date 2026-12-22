@@ -1,8 +1,16 @@
-import type { Item, Temple } from './types'
+import type { Counter, Item, Temple } from './types'
 
 export const temples: Temple[] = [
   { id: 'sabarimala', name: 'Sabarimala Sree Dharma Sastha Temple', place: 'Pathanamthitta' },
   { id: 'ambalappuzha', name: 'Ambalappuzha Sree Krishna Temple', place: 'Alappuzha' },
+]
+
+export const counters: Counter[] = [
+  { id: 'sc1', templeId: 'sabarimala', name: 'Sannidhanam Counter' },
+  { id: 'sc2', templeId: 'sabarimala', name: 'Pamba Counter' },
+  { id: 'sc3', templeId: 'sabarimala', name: 'Nilakkal Counter' },
+  { id: 'ac1', templeId: 'ambalappuzha', name: 'East Gate Counter' },
+  { id: 'ac2', templeId: 'ambalappuzha', name: 'West Gate Counter' },
 ]
 
 export const items: Item[] = [

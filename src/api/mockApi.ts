@@ -1,5 +1,5 @@
-import { items, temples } from './seed'
-import type { Item, Temple } from './types'
+import { counters, items, temples } from './seed'
+import type { Counter, Item, Temple } from './types'
 
 export const apiConfig = {
   failureRate: Number(import.meta.env.VITE_API_FAILURE_RATE ?? 0.1),
@@ -28,4 +28,8 @@ export function getTemples(): Promise<Temple[]> {
 
 export function getItems(templeId: string): Promise<Item[]> {
   return respond(() => items.filter((item) => item.templeId === templeId))
+}
+
+export function getCounters(templeId: string): Promise<Counter[]> {
+  return respond(() => counters.filter((counter) => counter.templeId === templeId))
 }

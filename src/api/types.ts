@@ -12,3 +12,9 @@ export interface Item {
   price: number
   active: boolean
 }
+
+export interface Counter {
+  id: string
+  templeId: string
+  name: string
+}
