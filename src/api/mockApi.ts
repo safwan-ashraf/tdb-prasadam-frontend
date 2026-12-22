@@ -71,7 +71,7 @@ export function createOrder(request: OrderRequest): Promise<Order> {
 
 export function getOrders({ status, date, phone, page }: OrderQuery): Promise<OrderPage> {
   return respond(() => {
-    const digits = phone.replace(/\D/g, '').slice(-10)
+    const digits = phone.replace(/^\s*\+91/, '').replace(/\D/g, '')
     const matches = orders
       .filter(
         (order) =>
