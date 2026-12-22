@@ -18,3 +18,22 @@ export interface Counter {
   templeId: string
   name: string
 }
+
+export interface OrderRequest {
+  templeId: string
+  counterId: string
+  devoteeName: string
+  phone: string
+  collectionDate: string
+  lines: { itemId: string; quantity: number }[]
+}
+
+export interface Order {
+  id: string
+  counterName: string
+  devoteeName: string
+  phone: string
+  collectionDate: string
+  items: { name: string; quantity: number }[]
+  total: number
+}

@@ -23,7 +23,18 @@ function readForm(): OrderFormValues {
   return isOrderForm(saved) ? saved : emptyForm
 }
 
-export function OrderForm({ counters }: { counters: Counter[] }) {
+export function clearSavedForm() {
+  sessionStorage.removeItem(STORAGE_KEY)
+}
+
+interface OrderFormProps {
+  counters: Counter[]
+  isSubmitting: boolean
+  submitError: string | null
+  onSubmit: (values: OrderFormValues) => void
+}
+
+export function OrderForm({ counters, isSubmitting, submitError, onSubmit }: OrderFormProps) {
   const [values, setValues] = useState(readForm)
   const [showErrors, setShowErrors] = useState(false)
   const today = todayInIndia()
@@ -39,6 +50,9 @@ export function OrderForm({ counters }: { counters: Counter[] }) {
   function submit(event: FormEvent) {
     event.preventDefault()
     setShowErrors(true)
+    const isValid =
+      Object.keys(validateOrderForm(values, counterIds, todayInIndia())).length === 0
+    if (isValid) onSubmit(values)
   }
 
   return (
@@ -92,7 +106,13 @@ export function OrderForm({ counters }: { counters: Counter[] }) {
           />
         )}
       </Field>
-      <Button type="submit">Place order</Button>
+      {submitError && (
+        <div role="alert" className="rounded-lg border border-danger p-3">
+          <p className="font-semibold text-danger">Your order was not placed</p>
+          <p>{submitError} Your cart and details are still here, so you can try again.</p>
+        </div>
+      )}
+      <Button type="submit">{isSubmitting ? 'Placing order…' : 'Place order'}</Button>
     </form>
   )
 }

@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { apiConfig, getItems, getTemples } from './mockApi'
+import { apiConfig, createOrder, getItems, getTemples } from './mockApi'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -34,4 +34,33 @@ test.each([
 
   await vi.advanceTimersByTimeAsync(1)
   expect(answered).toHaveBeenCalledOnce()
+})
+
+const request = {
+  templeId: 'sabarimala',
+  counterId: 'sc1',
+  devoteeName: 'Lakshmi',
+  phone: '9876543210',
+  collectionDate: '2026-12-25',
+}
+
+test('works out the order total from its own prices', async () => {
+  const order = await createOrder({
+    ...request,
+    lines: [
+      { itemId: 's1', quantity: 2 },
+      { itemId: 's2', quantity: 1 },
+    ],
+  })
+
+  expect(order).toMatchObject({ counterName: 'Sannidhanam Counter', total: 250 })
+})
+
+test.each([
+  { name: 'an inactive item', itemId: 's8' },
+  { name: "another temple's item", itemId: 'a1' },
+])('refuses an order with $name', async ({ itemId }) => {
+  await expect(createOrder({ ...request, lines: [{ itemId, quantity: 1 }] })).rejects.toThrow(
+    'An item in your cart is no longer available.',
+  )
 })
