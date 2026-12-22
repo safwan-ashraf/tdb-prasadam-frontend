@@ -10,6 +10,7 @@
   --color-primary-dark: #5e1520;
   --color-accent: #f2a33a;
   --color-danger: #b3261e;
+  --color-success: #1e6b3a;
 }
 
 @layer base {
